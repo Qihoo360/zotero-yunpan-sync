@@ -1,0 +1,62 @@
+<vbox id="zotero-yunpan-sync-pane"
+      onload="Zotero.YunpanSync.onPaneLoad(window);">
+  <vbox class="main-section">
+    <groupbox>
+      <description id="zotero-yunpan-sync-status" style="white-space: pre-wrap; margin: 4px 0 14px; padding: 8px 12px; color: #243b53; background-color: #dbeafe; border-radius: 18px;">📌 登录360AI云盘之后，仍然需要登录zotero才能正常同步。</description>
+      <description id="zotero-yunpan-sync-operation" hidden="true" style="white-space: pre-wrap; margin: 8px 0 14px; color: #b42318;"/>
+      <hbox id="zotero-yunpan-sync-login-row" align="center">
+        <button id="zotero-yunpan-sync-login" label="登录云盘"/>
+        <button id="zotero-yunpan-sync-cancel-login" label="取消登录" hidden="true"/>
+      </hbox>
+      <vbox id="zotero-yunpan-sync-account-section" hidden="true" style="margin-top: 8px;">
+        <label><html:h3 xmlns:html="http://www.w3.org/1999/xhtml">账户信息</html:h3></label>
+        <hbox align="center" style="margin-top: 4px;">
+          <description id="zotero-yunpan-sync-account" flex="1">用户名：未获取</description>
+        </hbox>
+        <vbox style="margin-top: 8px;">
+          <description id="zotero-yunpan-sync-membership">会员：未获取</description>
+          <description id="zotero-yunpan-sync-storage" style="margin-top: 3px;">存储空间：未获取</description>
+          <description id="zotero-yunpan-sync-profile-error" hidden="true" style="margin-top: 5px; color: #b42318; white-space: normal;"/>
+        </vbox>
+        <hbox align="start" style="margin-top: 6px;">
+          <button id="zotero-yunpan-sync-logout" label="退出账号"/>
+          <button id="zotero-yunpan-sync-refresh-account" label="刷新账户信息"/>
+        </hbox>
+      </vbox>
+    </groupbox>
+    <groupbox style="margin-top: 18px; padding: 4px 0 8px;">
+      <label><html:h3 xmlns:html="http://www.w3.org/1999/xhtml">WebDAV 配置</html:h3></label>
+      <hbox align="center" style="margin-top: 4px;">
+        <description id="zotero-yunpan-sync-webdav-url" flex="1">地址：尚未配置</description>
+        <button id="zotero-yunpan-sync-copy-url" label="复制"/>
+      </hbox>
+      <hbox align="center" style="margin-top: 4px;">
+        <description id="zotero-yunpan-sync-webdav-user" flex="1">用户名：尚未配置</description>
+        <button id="zotero-yunpan-sync-copy-user" label="复制"/>
+      </hbox>
+      <description id="zotero-yunpan-sync-membership-warning" style="white-space: normal; margin-top: 10px; color: #b42318;">* 使用 WebDAV 功能前，请确保已开通云盘会员且会员未过期。</description>
+      <hbox align="center" style="margin-top: 4px; padding-right: 11px;">
+        <description id="zotero-yunpan-sync-password-warning" flex="1" style="white-space: normal; color: #b42318;">* 使用 WebDAV 功能前，请提前设置云盘密码，WebDAV 登录时需要使用该密码。</description>
+        <button id="zotero-yunpan-sync-set-password" class="text-link" label="设置密码"/>
+      </hbox>
+      <description id="zotero-yunpan-sync-file-limit" style="white-space: normal; margin-top: 10px; color: #6b7280;">单文件（含上传包）大小上限为 50 MB，超过上限将无法上传。</description>
+    </groupbox>
+    <groupbox style="margin-top: 14px;">
+      <label><html:h3 xmlns:html="http://www.w3.org/1999/xhtml">产品与支持</html:h3></label>
+      <hbox align="center" style="margin-top: 8px; padding: 8px 10px; background-color: #f7f9fc; border: 1px solid #e5e9f2; border-radius: 8px;">
+        <vbox flex="1">
+          <description>360AI云盘官网</description>
+          <description style="color: #6b7280; margin-top: 3px;">进入官网了解更多云盘服务</description>
+        </vbox>
+        <button id="zotero-yunpan-sync-official" class="text-link" label="前往体验"/>
+      </hbox>
+      <hbox align="center" style="margin-top: 8px; padding: 8px 10px; background-color: #f7f9fc; border: 1px solid #e5e9f2; border-radius: 8px;">
+        <vbox flex="1">
+          <description>意见反馈</description>
+          <description style="color: #6b7280; margin-top: 3px;">欢迎反馈使用问题和改进建议</description>
+        </vbox>
+        <button id="zotero-yunpan-sync-feedback" class="text-link" label="去反馈"/>
+      </hbox>
+    </groupbox>
+  </vbox>
+</vbox>

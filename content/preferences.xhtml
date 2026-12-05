@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<?xml-stylesheet href="chrome://global/skin/" type="text/css"?>
+<dialog xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        id="zotero-yunpan-sync-preferences" title="360AI云盘"
+        buttons="cancel">
+  <script src="chrome://zotero-yunpan-sync/content/preferences.js"/>
+  <vbox flex="1" style="padding: 18px; min-width: 520px;">
+    <description>登录云盘后，插件会询问是否自动写入 Zotero 的 WebDAV 地址和用户名。云盘密码仍由 Zotero 管理。</description>
+    <button id="zotero-yunpan-sync-login" label="登录并写入 WebDAV" oncommand="ZoteroYunpanSyncPreferences.login();"/>
+    <description id="zotero-yunpan-sync-status" style="white-space: pre-wrap; margin-top: 12px;"/>
+  </vbox>
+</dialog>

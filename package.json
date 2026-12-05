@@ -1,0 +1,11 @@
+{
+  "name": "zotero-github",
+  "version": "1.0.0",
+  "description": "360AI Cloud Disk plugin for Zotero",
+  "author": "360aiyunpan",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

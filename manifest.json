@@ -1,0 +1,18 @@
+{
+  "manifest_version": 2,
+  "name": "360AI云盘",
+  "version": "1.0.0",
+  "author": "360aiyunpan",
+  "icons": {
+    "48": "icon.png"
+  },
+  "description": "360AI Cloud Disk plugin for Zotero",
+  "applications": {
+    "zotero": {
+      "id": "zotero-yunpan-sync@example.com",
+      "update_url": "https://openapi.eyun.360.cn/zotero-yunpan-sync/updates.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "10.*"
+    }
+  }
+}

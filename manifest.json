@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "360AI云盘",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "360aiyunpan",
   "icons": {
     "48": "icon.png"

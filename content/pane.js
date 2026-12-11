@@ -27,6 +27,13 @@ var ZoteroYunpanSyncPane = (function () {
     }
     return Number(result.toFixed(unit === 0 ? 0 : 2)) + ' ' + units[unit];
   }
+  function uploadLimitLabel() {
+    var value = Zotero.YunpanSync.getMaxUploadBytes
+      ? Zotero.YunpanSync.getMaxUploadBytes() : 300 * 1024 * 1024;
+    var megabytes = value / (1024 * 1024);
+    var display = Number.isInteger(megabytes) ? megabytes : Number(megabytes.toFixed(2));
+    return '单文件（含上传包）大小上限为 ' + display + ' MB，超过上限将无法上传。';
+  }
   function membershipLabel(profile) {
     if (!profile) return '未获取';
     if (profile.packageId === '8') return '免费会员';
@@ -59,6 +66,7 @@ var ZoteroYunpanSyncPane = (function () {
   function render() {
     if (!Zotero.YunpanSync) return;
     var session = Zotero.YunpanSync.getSessionInfo();
+    setText('zotero-yunpan-sync-file-limit', uploadLimitLabel());
     var settings = Zotero.YunpanSync.getWebdavSettings();
     setHidden('zotero-yunpan-sync-login', !!session);
     setHidden('zotero-yunpan-sync-cancel-login', true);
@@ -68,8 +76,13 @@ var ZoteroYunpanSyncPane = (function () {
     var profile = session ? Zotero.YunpanSync.getAccountProfile() : null;
     var profileError = session && Zotero.YunpanSync.getAccountProfileError
       ? Zotero.YunpanSync.getAccountProfileError() : null;
+    var userName = profile && profile.userName ? profile.userName : '';
+    var mobile = profile && profile.mobile ? profile.mobile : '';
+    var accountIdentity = userName && mobile
+      ? userName + ' (' + mobile + ')'
+      : userName;
     setText('zotero-yunpan-sync-account', session
-      ? '用户名：' + (settings.username || '未获取')
+      ? '用户名：' + (accountIdentity || '未获取')
       : '用户名：未获取');
     setText('zotero-yunpan-sync-membership', '会员：' + membershipLabel(profile));
     setText('zotero-yunpan-sync-storage', '存储空间：' + storageLabel(profile));
@@ -78,22 +91,23 @@ var ZoteroYunpanSyncPane = (function () {
     setText('zotero-yunpan-sync-webdav-url', settings.url
       ? '地址：' + settings.url
       : '地址：尚未配置');
-    // The Zotero sync preference may contain an older manually entered
-    // username. Do not expose it as an OAuth identity until this plugin has a
-    // valid session for the current account.
-    setText('zotero-yunpan-sync-webdav-user', session && settings.username
-      ? '用户名：' + settings.username
-      : '用户名：登录后显示');
+    // Only expose the username returned by User.getUserDetail. A stale Zotero
+    // sync preference must not be shown as the current cloud account.
+    setText('zotero-yunpan-sync-webdav-user', session && userName
+      ? '用户名：' + userName
+      : session ? '用户名：未获取' : '用户名：登录后显示');
     setDisabled('zotero-yunpan-sync-copy-url', !settings.url);
-    setDisabled('zotero-yunpan-sync-copy-user', !(session && settings.username));
+    setDisabled('zotero-yunpan-sync-copy-user', !(session && userName));
   }
 
-  function showError() {
+  function showError(error) {
     // Transient failures must not discard the OAuthCode needed for renewal.
     // Authentication code expiry is handled by the session layer.
     clearOperationMessage();
     if (Zotero.YunpanSync.getSessionInfo()) {
-      setText('zotero-yunpan-sync-operation', '账户信息刷新失败，请稍后重试');
+      var message = error && error.webdavUserNameUnavailable
+        ? error.message : '账户信息刷新失败，请稍后重试';
+      setText('zotero-yunpan-sync-operation', message);
       setHidden('zotero-yunpan-sync-operation', false);
     }
     render();
@@ -186,8 +200,9 @@ var ZoteroYunpanSyncPane = (function () {
   }
 
   function copyUser() {
-    var settings = Zotero.YunpanSync.getWebdavSettings();
-    if (Zotero.YunpanSync.getSessionInfo()) copyValue(settings.username, 'WebDAV 用户名');
+    if (!Zotero.YunpanSync.getSessionInfo()) return;
+    var profile = Zotero.YunpanSync.getAccountProfile();
+    if (profile) copyValue(profile.userName, 'WebDAV 用户名');
   }
 
   function bindCommand(id, handler) {

@@ -13,7 +13,8 @@ var ZoteroYunpanSync = (function () {
   var oauthProtocol = null;
   var oauthRedirectUri = 'zotero://yunpan-sync';
   var pendingOAuth = null;
-  var maxUploadBytes = 50 * 1024 * 1024;
+  var DEFAULT_MAX_UPLOAD_BYTES = 300 * 1024 * 1024;
+  var maxUploadBytes = DEFAULT_MAX_UPLOAD_BYTES;
   var uploadLimitHook = null;
   var accountProfile = null;
   var accountProfileError = null;
@@ -44,6 +45,39 @@ var ZoteroYunpanSync = (function () {
     return size;
   }
 
+  function uploadLimitError(filename) {
+    var limitMb = maxUploadBytes / (1024 * 1024);
+    var displayMb = Number.isInteger(limitMb) ? limitMb : Number(limitMb.toFixed(2));
+    return '360AI云盘单文件大小上限为 ' + displayMb + ' MB，附件“' + filename + '”已超限。您可以压缩文件再尝试，或到回收站永久删除该文件。';
+  }
+
+  function debug(message) {
+    if (typeof Zotero !== 'undefined' && Zotero.debug) Zotero.debug('zotero-yunpan-sync ' + message);
+  }
+
+  function normalizeMaxUploadBytes(value) {
+    var number;
+    if (typeof value === 'number') {
+      if (!Number.isSafeInteger(value) || value < 0) return undefined;
+      return value;
+    }
+    if (typeof value !== 'string' || !/^\d+$/.test(value)) return undefined;
+    number = Number(value);
+    return Number.isSafeInteger(number) && number >= 0 ? number : undefined;
+  }
+
+  function updateMaxUploadBytes(identity) {
+    var normalized = normalizeMaxUploadBytes(identity && identity.max_file_bytes);
+    if (normalized === undefined) {
+      maxUploadBytes = DEFAULT_MAX_UPLOAD_BYTES;
+      debug('WebDAV max_file_bytes missing or invalid; using 300 MiB default');
+      return maxUploadBytes;
+    }
+    maxUploadBytes = normalized;
+    return maxUploadBytes;
+  }
+
+
   function installUploadLimit() {
     if (uploadLimitHook) return;
     var utilities = Zotero.Sync && Zotero.Sync.Storage && Zotero.Sync.Storage.Utilities;
@@ -54,7 +88,7 @@ var ZoteroYunpanSync = (function () {
       var item = utilities.getItemFromRequest(request);
       var path = await item.getFilePathAsync();
       if (hook.active && path && uploadFileSize(Zotero.File.pathToFile(path)) > maxUploadBytes) {
-        throw new Error('360AI云盘单文件大小上限为 50 MB，附件“' + item.attachmentFilename + '”超过限制，未上传。请缩小文件后重试。');
+        throw new Error(uploadLimitError(item.attachmentFilename));
       }
       var created = await hook.original.apply(this, arguments);
       if (!created || !hook.active) return created;
@@ -64,7 +98,7 @@ var ZoteroYunpanSync = (function () {
       archive.append(item.key + '.zip');
       if (uploadFileSize(archive) > maxUploadBytes) {
         try { archive.remove(false); } catch (e) {}
-        throw new Error('附件“' + item.attachmentFilename + '”的 WebDAV 上传包超过 50 MB，未上传。请缩小附件或网页快照后重试。');
+        throw new Error(uploadLimitError(item.attachmentFilename));
       }
       return created;
     };
@@ -153,6 +187,7 @@ var ZoteroYunpanSync = (function () {
     cancelPendingOAuth('OAuth 授权已取消');
     accountProfile = null;
     accountProfileError = null;
+    maxUploadBytes = DEFAULT_MAX_UPLOAD_BYTES;
     Zotero.Prefs.clear(sessionKey());
   }
 
@@ -232,6 +267,9 @@ var ZoteroYunpanSync = (function () {
     if (!registerOAuthProtocol()) throw new Error('Zotero 回调协议不可用，请重启 Zotero 后重试');
     sessionEpoch++;
     pendingSessionRefresh = null;
+    accountProfile = null;
+    accountProfileError = null;
+    maxUploadBytes = DEFAULT_MAX_UPLOAD_BYTES;
     var pending = {
       state: base64Url(randomBytes(24)),
       verifier: base64Url(randomBytes(32)),
@@ -522,8 +560,10 @@ var ZoteroYunpanSync = (function () {
     }
   }
 
-  function requestLoginInfo(session, pending) {
-    return requestAuthenticated(session, 'Webdav.getLoginInfo', false, pending);
+  async function requestLoginInfo(session, pending) {
+    var identity = await requestAuthenticated(session, 'Webdav.getLoginInfo', false, pending);
+    updateMaxUploadBytes(identity);
+    return identity;
   }
 
   function nonNegativeNumber(value) {
@@ -548,6 +588,8 @@ var ZoteroYunpanSync = (function () {
     var enterprise = data.enterprise && typeof data.enterprise === 'object' ? data.enterprise : {};
     var isVip = data.is_vip === true || data.is_vip === 1 || data.is_vip === '1';
     return {
+      userName: textValue(data.userName),
+      mobile: textValue(data.mobile),
       isVip: isVip,
       vipLabel: isVip ? (textValue(data.vip_desc) || '会员') : '普通用户',
       packageId: textValue(data.package_id),
@@ -638,8 +680,14 @@ var ZoteroYunpanSync = (function () {
 
   async function loginAndSave(parentWindow) {
     var identity = await authorize();
-    var loginIdentity = identity.username || identity.mobile || '';
+    var profile = getAccountProfile();
+    var loginIdentity = profile && profile.userName;
     if (!identity.webdav_url) throw new Error('授权成功，但服务未返回 WebDAV 地址');
+    if (!loginIdentity) {
+      var error = new Error('已完成登录，但未获取到云盘用户名，未写入 WebDAV 配置。请点击“刷新账户信息”重试，或在 Zotero 同步设置中手动输入手机号。');
+      error.webdavUserNameUnavailable = true;
+      throw error;
+    }
     if (!confirmWebdavWrite(identity.webdav_url, loginIdentity, parentWindow)) {
       return { identity: identity, webdavSaved: false };
     }
@@ -817,13 +865,18 @@ var ZoteroYunpanSync = (function () {
     authorize: authorize,
     loginAndSave: loginAndSave,
     refreshIdentity: refreshIdentity,
+    getMaxUploadBytes: function () { return maxUploadBytes; },
     getSessionInfo: getSessionInfo,
     getAccountProfile: getAccountProfile,
     getAccountProfileError: getAccountProfileError,
-    refreshAccountProfile: function () {
+    refreshAccountProfile: async function () {
       var session = readSession();
-      if (!session) return Promise.reject(new Error('OAuth 会话已失效，请重新授权'));
-      return refreshAccountProfile(session);
+      if (!session) throw new Error('OAuth 会话已失效，请重新授权');
+      // Refresh the WebDAV identity and limit alongside the account profile.
+      // A transient limit request failure keeps the last valid account value.
+      try { await requestLoginInfo(session); }
+      catch (error) { debug('WebDAV limit refresh failed; keeping the last valid limit'); }
+      return refreshAccountProfile(readSession() || session);
     },
     getWebdavSettings: getWebdavSettings,
     saveWebdavSettings: saveWebdavSettings,

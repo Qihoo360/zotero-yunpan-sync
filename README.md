@@ -97,4 +97,4 @@
 npm run build
 ```
 
-构建脚本会读取 `package.json` 中的版本号，生成对应版本的生产安装包 `360aicloud.xpi`。版本号不在 README 中固定维护。
+构建脚本会生成生产环境安装包 `360aicloud.xpi`。

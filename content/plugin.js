@@ -48,7 +48,7 @@ var ZoteroYunpanSync = (function () {
   function uploadLimitError(filename) {
     var limitMb = maxUploadBytes / (1024 * 1024);
     var displayMb = Number.isInteger(limitMb) ? limitMb : Number(limitMb.toFixed(2));
-    return '360AI云盘单文件大小上限为 ' + displayMb + ' MB，附件“' + filename + '”已超限。您可以压缩文件再尝试，或到回收站永久删除该文件。';
+    return '360AI 云盘单文件最大支持 ' + displayMb + 'MB，「' + filename + '」已超出限制。您可以压缩文件重新上传，若要删除该文件，请前往回收站永久删除后再操作。';
   }
 
   function debug(message) {

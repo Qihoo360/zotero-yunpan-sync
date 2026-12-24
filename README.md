@@ -31,7 +31,7 @@
 
 ### 安装与使用
 
-支持 **Zotero 7–10 桌面版**，需要 Zotero 账号和 360AI云盘账号。
+支持 **Zotero 7–11 桌面版**；Zotero 11 目前处于兼容性测试阶段，需要 Zotero 账号和 360AI云盘账号。
 
 1. 从 [最新稳定版](https://github.com/Qihoo360/zotero-yunpan-sync/releases/latest) 下载 `360aicloud.xpi`。
 2. 在 Zotero 中打开 **工具 → 插件**（部分版本显示为“附加组件”）。
@@ -87,6 +87,7 @@
 - [360AI云盘官网](https://www.yunpan.com/)
 - [密码设置](https://i.360.cn/profile/chuserpwd)
 - [反馈页面](https://www.yunpan.com/resource/html/feedback.html)
+- [加入群聊反馈问题](https://yunpan.com/ai/joinus)
 - [提交 GitHub Issue](https://github.com/Qihoo360/zotero-yunpan-sync/issues)
 
 ### 开发与构建

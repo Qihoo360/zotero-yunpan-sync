@@ -11,7 +11,8 @@ const production = {
   openApiUrl: 'https://openapi.eyun.360.cn/intf.php',
   webdavUrl: 'https://openapi.eyun.360.cn/dav',
   officialSiteUrl: 'https://www.yunpan.com/',
-  feedbackUrl: 'https://www.yunpan.com/resource/html/feedback.html'
+  feedbackUrl: 'https://www.yunpan.com/resource/html/feedback.html',
+  groupChatUrl: 'https://yunpan.com/ai/joinus'
 };
 
 // This is the public OpenAPI protocol signing constant used by the existing
@@ -36,6 +37,7 @@ const config = template
   .replaceAll('__WEBDAV_URL__', production.webdavUrl)
   .replaceAll('__OFFICIAL_SITE_URL__', production.officialSiteUrl)
   .replaceAll('__FEEDBACK_URL__', production.feedbackUrl)
+  .replaceAll('__GROUP_CHAT_URL__', production.groupChatUrl)
   .replaceAll('__BUILD_ENVIRONMENT__', 'production')
   .replaceAll('__OPENAPI_SIGNING_SECRET__', openApiSigningSecret)
   .replaceAll('__CLOUD_DRIVE_LOGO__', cloudDriveLogo);

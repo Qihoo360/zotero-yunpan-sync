@@ -52,7 +52,7 @@ var ZoteroYunpanSyncPane = (function () {
     return used || total || '未获取';
   }
   function setBusy(busy) {
-    ['zotero-yunpan-sync-login', 'zotero-yunpan-sync-refresh-account', 'zotero-yunpan-sync-logout', 'zotero-yunpan-sync-copy-url', 'zotero-yunpan-sync-copy-user', 'zotero-yunpan-sync-official', 'zotero-yunpan-sync-feedback', 'zotero-yunpan-sync-set-password'].forEach(function (id) {
+    ['zotero-yunpan-sync-login', 'zotero-yunpan-sync-refresh-account', 'zotero-yunpan-sync-logout', 'zotero-yunpan-sync-copy-url', 'zotero-yunpan-sync-copy-user', 'zotero-yunpan-sync-official', 'zotero-yunpan-sync-feedback', 'zotero-yunpan-sync-group-chat', 'zotero-yunpan-sync-set-password'].forEach(function (id) {
       var node = element(id);
       if (node) node.disabled = !!busy;
     });
@@ -183,6 +183,10 @@ var ZoteroYunpanSyncPane = (function () {
     Zotero.YunpanSync.openFeedback();
   }
 
+  function openGroupChat() {
+    Zotero.YunpanSync.openGroupChat();
+  }
+
   function openPasswordSettings() {
     Zotero.YunpanSync.openPasswordSettings();
   }
@@ -221,6 +225,7 @@ var ZoteroYunpanSyncPane = (function () {
     bindCommand('zotero-yunpan-sync-copy-user', copyUser);
     bindCommand('zotero-yunpan-sync-official', openOfficialSite);
     bindCommand('zotero-yunpan-sync-feedback', openFeedback);
+    bindCommand('zotero-yunpan-sync-group-chat', openGroupChat);
     bindCommand('zotero-yunpan-sync-set-password', openPasswordSettings);
   }
 

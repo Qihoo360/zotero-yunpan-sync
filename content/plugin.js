@@ -756,6 +756,10 @@ var ZoteroYunpanSync = (function () {
     openExternal(settings.officialSiteUrl);
   }
 
+  function openGroupChat() {
+    openExternal(settings.groupChatUrl);
+  }
+
   function openFeedback() {
     var url = new URL(String(settings.feedbackUrl || ''));
     url.searchParams.set('from', 'zotero');
@@ -887,6 +891,7 @@ var ZoteroYunpanSync = (function () {
     openFileSyncPreferences: openFileSyncPreferences,
     openOfficialSite: openOfficialSite,
     openFeedback: openFeedback,
+    openGroupChat: openGroupChat,
     openPasswordSettings: openPasswordSettings,
     onPaneLoad: onPaneLoad,
     registerPreferences: registerPreferences

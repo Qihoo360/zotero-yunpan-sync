@@ -12,7 +12,7 @@ const production = {
   webdavUrl: 'https://openapi.eyun.360.cn/dav',
   officialSiteUrl: 'https://www.yunpan.com/',
   feedbackUrl: 'https://www.yunpan.com/resource/html/feedback.html',
-  groupChatUrl: 'https://yunpan.com/ai/joinus'
+  groupChatUrl: 'https://www.yunpan.com/v2/ai/joinus'
 };
 
 // This is the public OpenAPI protocol signing constant used by the existing

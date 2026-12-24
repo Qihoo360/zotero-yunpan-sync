@@ -87,7 +87,7 @@
 - [360AI云盘官网](https://www.yunpan.com/)
 - [密码设置](https://i.360.cn/profile/chuserpwd)
 - [反馈页面](https://www.yunpan.com/resource/html/feedback.html)
-- [加入群聊反馈问题](https://yunpan.com/ai/joinus)
+- [加入群聊反馈问题](https://www.yunpan.com/v2/ai/joinus)
 - [提交 GitHub Issue](https://github.com/Qihoo360/zotero-yunpan-sync/issues)
 
 ### 开发与构建
